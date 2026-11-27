@@ -122261,7 +122261,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     exportarPDFCronograma: function exportarPDFCronograma() {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var rows, _p$intervalo, _this$alert_success, doc, pageW, marginX, p, y, boxW, boxH, resumenItems, metaY, totalInteres, totalCuota, totalPagado, head, body, code, _this$alert_error_mod;
+        var rows, _p$intervalo, _this$alert_success, doc, pageW, marginX, p, y, gap, boxH, resumenItems, boxW, metaY, totalInteres, totalCuota, totalPagado, head, body, code, _this$alert_error_mod;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
@@ -122297,7 +122297,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               doc.setFontSize(12);
               doc.text('Resumen del préstamo', marginX, y);
               y += 4;
-              boxW = (pageW - marginX * 2 - 6) / 4;
+              gap = 2;
               boxH = 18;
               resumenItems = [{
                 label: 'Monto crédito',
@@ -122305,15 +122305,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               }, {
                 label: 'Plazo',
                 value: "".concat((_p$intervalo = p.intervalo) !== null && _p$intervalo !== void 0 ? _p$intervalo : '—', " ").concat(p.frecuencia_pagos || '').trim()
-              }, {
-                label: 'Tasa de interés',
-                value: p.interes != null ? "".concat(p.interes, " %") : '—'
-              }, {
-                label: 'N° préstamo',
-                value: String(_this.prestamoCode)
               }];
+              boxW = (pageW - marginX * 2 - gap * (resumenItems.length - 1)) / resumenItems.length;
               resumenItems.forEach(function (item, i) {
-                var x = marginX + i * (boxW + 2);
+                var x = marginX + i * (boxW + gap);
                 doc.setFillColor.apply(doc, _toConsumableArray(_utils_horizonPdf_js__WEBPACK_IMPORTED_MODULE_3__.BRAND.slate50));
                 doc.setDrawColor.apply(doc, _toConsumableArray(_utils_horizonPdf_js__WEBPACK_IMPORTED_MODULE_3__.BRAND.slate100));
                 doc.roundedRect(x, y, boxW, boxH, 1.5, 1.5, 'FD');
@@ -122461,22 +122456,22 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               code = String(_this.prestamoCode).replace(/[^\w-]/g, '');
               doc.save("Cronograma-Estado-".concat(code, "-").concat(moment__WEBPACK_IMPORTED_MODULE_2___default()().format('DD-MM-YYYY'), ".pdf"));
               (_this$alert_success = _this.alert_success) === null || _this$alert_success === void 0 || _this$alert_success.call(_this, 'PDF del estado del cronograma generado correctamente');
-              _context.next = 52;
+              _context.next = 53;
               break;
-            case 48:
-              _context.prev = 48;
+            case 49:
+              _context.prev = 49;
               _context.t0 = _context["catch"](5);
               console.error(_context.t0);
               (_this$alert_error_mod = _this.alert_error_modal) === null || _this$alert_error_mod === void 0 || _this$alert_error_mod.call(_this, 'No se pudo generar el PDF del cronograma');
-            case 52:
-              _context.prev = 52;
+            case 53:
+              _context.prev = 53;
               _this.exportandoPdf = false;
-              return _context.finish(52);
-            case 55:
+              return _context.finish(53);
+            case 56:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[5, 48, 52, 55]]);
+        }, _callee, null, [[5, 49, 53, 56]]);
       }))();
     },
     // cargar todo los ingresos de este prestamo

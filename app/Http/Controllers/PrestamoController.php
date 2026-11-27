@@ -329,8 +329,8 @@ class PrestamoController extends Controller
 
                 $between_date = $request->all()["between_date"];
 
-                $query = $query->whereHas('cuota_actual', function ($query) use ($between_date) {
-                    $query->whereBetween('fechaVencimiento', $between_date);
+                $query = $query->whereHas('cronograma', function ($query) use ($between_date) {
+                    $query->where('yes_pago', 'N')->whereBetween('fechaVencimiento', $between_date);
                 });
             }
 

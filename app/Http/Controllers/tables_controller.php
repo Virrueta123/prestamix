@@ -230,9 +230,10 @@ class tables_controller extends Controller
                     ]);
                 },
                 "analista",
-                "mensajes_prestamo"
+                "mensajes_prestamo",
+                "cuotaPendiente",
             ])->where("status", "A");
- 
+
             if (!empty($request->all()["analistas_seleted"])) {
 
                 $analistas = $request->all()["analistas_seleted"];
@@ -261,12 +262,29 @@ class tables_controller extends Controller
 
                 $between_date = $request->all()["between_date"];
 
-                $query = $query->whereHas('cuota_actual', function ($query) use ($between_date) {
-                    $query->whereBetween('fechaVencimiento', $between_date);
+                $query = $query->whereHas('cronograma', function ($query) use ($between_date) {
+                    $query->where('yes_pago', 'N')->whereBetween('fechaVencimiento', $between_date);
                 });
             }
- 
-            return DataTables::of($query)
+
+            $rows = $query->get()->transform(function ($p) {
+                if (!$p->cuota_actual) {
+                    $dummy = new cronograma();
+                    $dummy->amortizacion = 0;
+                    $dummy->cuota = 0;
+                    $dummy->interes = 0;
+                    $dummy->yes_interes = 'N';
+                    $dummy->yes_mora = 'N';
+                    $dummy->monto_mora = 0;
+                    $dummy->periodo = 0;
+                    $dummy->fechaVencimiento = Carbon::now()->toDateString();
+                    $p->setRelation('cuotaPendiente', $dummy);
+                }
+
+                return $p;
+            });
+
+            return DataTables::of($rows)
                 ->addIndexColumn()
                 ->addColumn('cliente', function ($Data) {
                     if (!isset($Data->solicitud)) {
@@ -295,20 +313,29 @@ class tables_controller extends Controller
                     return $Data->solicitud->solicitud_domicilio;
                 })
                 ->addColumn('telefono', static function ($Data) {
-                    if (!isset($Data->solicitud)) {
+                    if (!isset($Data->solicitud) || !$Data->solicitud->cliente) {
                         return "sin nombre";
                     }
-                    $contactosArray = array_column($Data->solicitud->cliente->ContactosCliente->toArray(), 'ccliente_contacto');
+                    $contactos = $Data->solicitud->cliente->ContactosCliente ?? collect();
+                    $contactosArray = array_column($contactos->toArray(), 'ccliente_contacto');
 
-                    // Ordena el array para asegurar que los números estén en el orden deseado
                     sort($contactosArray);
 
-                    // Une los elementos del array en un string separados por '/'
-                    $contactosString = implode('/', $contactosArray);
-                    return $contactosString;
+                    return implode('/', $contactosArray);
                 })
                 ->editColumn('created_at', static function ($Data) {
                     return Carbon::parse($Data->created_at)->format('Y-m-d');
+                })
+                ->editColumn('fechainicio', static function ($Data) {
+                    $f = $Data->fechainicio;
+                    if ($f instanceof Carbon) {
+                        return ['date' => $f->toDateTimeString()];
+                    }
+                    if (is_string($f) && $f !== '') {
+                        return ['date' => $f];
+                    }
+
+                    return ['date' => optional($Data->created_at)->toDateTimeString()];
                 })
                ->make(true);
         }

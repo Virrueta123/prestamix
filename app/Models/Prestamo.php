@@ -90,13 +90,23 @@ class Prestamo extends Model
         return $this->hasMany(cronograma::class, "prestamo_id");
     }
 
-    
+    public function cuotaPendiente()
+    {
+        return $this->hasOne(cronograma::class, "prestamo_id")
+            ->where("yes_pago", "N")
+            ->orderBy("periodo", "asc");
+    }
 
     public function getCuotaActualAttribute()
-    {  
-      
-            return cronograma::where("prestamo_id", $this->prestamo_id)->where("yes_pago", "N")->orderBy("periodo", 'asc')->first();  
-        
+    {
+        if (array_key_exists('cuotaPendiente', $this->relations)) {
+            return $this->getRelation('cuotaPendiente');
+        }
+
+        return cronograma::where("prestamo_id", $this->prestamo_id)
+            ->where("yes_pago", "N")
+            ->orderBy("periodo", 'asc')
+            ->first();
     }
 
   

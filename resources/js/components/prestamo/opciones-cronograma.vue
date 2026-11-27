@@ -223,16 +223,15 @@ export default {
                 doc.text('Resumen del préstamo', marginX, y);
                 y += 4;
 
-                const boxW = (pageW - marginX * 2 - 6) / 4;
+                const gap = 2;
                 const boxH = 18;
                 const resumenItems = [
                     { label: 'Monto crédito', value: 'S/ ' + money(p.moto_credito) },
                     { label: 'Plazo', value: `${p.intervalo ?? '—'} ${p.frecuencia_pagos || ''}`.trim() },
-                    { label: 'Tasa de interés', value: p.interes != null ? `${p.interes} %` : '—' },
-                    { label: 'N° préstamo', value: String(this.prestamoCode) },
                 ];
+                const boxW = (pageW - marginX * 2 - gap * (resumenItems.length - 1)) / resumenItems.length;
                 resumenItems.forEach((item, i) => {
-                    const x = marginX + i * (boxW + 2);
+                    const x = marginX + i * (boxW + gap);
                     doc.setFillColor(...BRAND.slate50);
                     doc.setDrawColor(...BRAND.slate100);
                     doc.roundedRect(x, y, boxW, boxH, 1.5, 1.5, 'FD');
